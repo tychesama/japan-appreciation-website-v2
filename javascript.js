@@ -1,69 +1,51 @@
-// Scroll stuff
+const navbar = document.getElementById("navbar");
+const revealItems = document.querySelectorAll(".reveal");
+let previousScrollY = window.scrollY;
 
-document.addEventListener("DOMContentLoaded", function() {
-  var prevScrollPos = window.scrollY || window.pageYOffset;
-  var navbar = document.getElementById("navbar");
+const revealObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  },
+  { threshold: 0.16 }
+);
 
-  window.addEventListener("scroll", function() {
-    var currentScrollPos = window.scrollY || window.pageYOffset;
-    if (prevScrollPos > currentScrollPos) {
-      navbar.style.top = "0";
-    } else {
-      navbar.style.top = "-100px"; // Adjust this value to hide the header completely
-    }
-    prevScrollPos = currentScrollPos;
+revealItems.forEach((item) => revealObserver.observe(item));
 
-    if (currentScrollPos > 0) {
-      navbar.classList.add("visible");
-    } else {
-      navbar.classList.remove("visible");
-    }
+function updateNavbar() {
+  const currentScrollY = window.scrollY;
+  navbar.classList.toggle("scrolled", currentScrollY > 12);
 
-    handleScroll();
-  });
-});
-
-function handleScroll() {
-
-  const popUpDivs = document.querySelectorAll('.info');
-
-  popUpDivs.forEach((popUpDiv) => {
-    if (isInViewport(popUpDiv)) {
-      popUpDiv.classList.add("popEffect", "visible");
-    }
-  });
-  var popUpDiv1 = document.getElementById("introduction");
-
-  if (isInViewport(popUpDiv1)) {
-    popUpDiv1.classList.add("popEffect", "visible");
+  if (currentScrollY > previousScrollY && currentScrollY > 180) {
+    navbar.classList.add("hidden-nav");
+  } else {
+    navbar.classList.remove("hidden-nav");
   }
+
+  previousScrollY = currentScrollY;
 }
 
-// Show Content STuff
+window.addEventListener("scroll", updateNavbar, { passive: true });
+updateNavbar();
 
-function isInViewport(element) {
-  var rect = element.getBoundingClientRect();
-  var windowHeight = window.innerHeight || document.documentElement.clientHeight;
-  return rect.top <= windowHeight / 2.5 && rect.bottom >= windowHeight / 2.5;
-}
+// Start videos only when they are near the viewport. This keeps the page smoother on slower laptops.
+const videos = document.querySelectorAll(".media-frame video");
+const videoObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      const video = entry.target;
+      if (entry.isIntersecting) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+  },
+  { threshold: 0.35 }
+);
 
-// Image Hover
-
-$(document).ready(function()
-{
-    $("#mtfuji").hover(
-        function()
-        {
-            $(this).attr("src", "mtfuji.gif");
-        },
-        function()
-        {
-            $(this).attr("src", "mtfuji_static.jpg");
-        });
-});
-
-// URL Stuff
-
-function openInNewWindow(url) {
-  window.open(url, '_blank');
-}
+videos.forEach((video) => videoObserver.observe(video));
